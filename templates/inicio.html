@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mis gastos</title>
+</head>
+<body>
+    <h1>Mis gastos</h1>
+
+    {% if error %}
+        <p>{{ error }}</p>
+    {% endif %}
+    
+
+    <form method="POST">
+        <select name="categoria" id="categoria" required>
+            <option value="" selected disabled>Elige una categoría</option>
+            {% for c in categorias %}
+                <option value="{{ c }}">{{ c }}</option>
+            {% endfor %}
+        </select>
+
+        <input type="text" name="producto" id="producto" placeholder="¿En que lo usaste?" disabled>
+        <input type="text" name="monto" id="monto" placeholder="¿Cuánto costó?" disabled>
+        <button type="submit" id="boton" disabled>Agregar</button>
+    </form>
+
+    <h2>Gastado: S/ {{ "%.2f"|format(total) }}</h2>
+    <p>Presupuesto del día: S/ {{ "%.2f"|format(presupuesto) }}</p>
+    {% if restante >= 0 %}
+        <h3>Te quedan: S/ {{ "%.2f"|format(restante) }}</h3>
+    {% else %}
+        <h3>Te pasaste por: S/ {{ "%.2f"|format(-restante) }}</h3>
+    {% endif %}
+    <ul>
+        {% for g in gastos %}
+            <li>[{{ g.categoria }}] {{ g.producto }}: S/ {{ "%.2f"|format(g.monto) }}</li>
+        {% endfor %}
+    </ul>
+
+    <script>
+        const categoria = document.getElementById("categoria");
+        const campos = [
+            document.getElementById("producto"),
+            document.getElementById("monto"),
+            document.getElementById("boton"),
+        ];
+
+        function actualizar() {
+            const eligio = categoria.value !== "";
+            campos.forEach(function (campo) {
+                campo.disabled = !eligio;
+            });
+        }
+
+        categoria.addEventListener("change", actualizar);
+        actualizar();  // al cargar la página, deja todo en el estado correcto
+    </script>
+</body>
+</html>
